@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sentiment Analyzer - Automation Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Sentiment Analyzer</h1>
+            <p class="subtitle">Enterprise-Grade Sentiment Analysis with Automated Workflows</p>
+        </header>
+
+        <main>
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="form-group">
+                    <label for="message">Customer Message</label>
+                    <textarea 
+                        id="message" 
+                        placeholder="Enter customer feedback or message..." 
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email (Optional)</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        placeholder="customer@example.com"
+                    >
+                </div>
+
+                <button id="analyzeBtn" class="btn btn-primary" onclick="analyzeMessage()">
+                    <span class="spinner" id="spinner"></span>
+                    Analyze with AI
+                </button>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section hidden">
+                <h2>Analysis Results</h2>
+
+                <!-- Agent Analysis -->
+                <div class="card">
+                    <h3>📊 AI Agent Analysis</h3>
+                    <div class="result-item">
+                        <label>Sentiment Analysis:</label>
+                        <p id="sentimentResult" class="result-text"></p>
+                    </div>
+                    <div class="result-item">
+                        <label>Recommended Action:</label>
+                        <p id="actionResult" class="result-text"></p>
+                    </div>
+                    <div class="result-item">
+                        <label>Generated Response:</label>
+                        <p id="responseResult" class="result-text"></p>
+                    </div>
+                </div>
+
+                <!-- Workflow Execution -->
+                <div class="card">
+                    <h3>⚙️ Automated Workflows</h3>
+                    <div id="workflowResults"></div>
+                </div>
+
+                <!-- Error Display -->
+                <div id="errorDisplay" class="error-message hidden"></div>
+            </section>
+
+            <!-- History Section -->
+            <section class="history-section">
+                <h2>📋 Recently Processed</h2>
+                <button class="btn btn-secondary" onclick="loadHistory()">Load History</button>
+                <div id="historyContainer" class="history-container"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>AI Automation Platform v1.0 | Enterprise Sentiment Analysis System</p>
+        </footer>
+    </div>
+
+    <script>
+        async function analyzeMessage() {
+            const message = document.getElementById('message').value.trim();
+            const email = document.getElementById('email').value.trim() || 'customer@example.com';
+
+            if (!message) {
+                alert('Please enter a message to analyze');
+                return;
+            }
+
+            // Show spinner
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = true;
+            document.getElementById('spinner').style.display = 'inline-block';
+
+            try {
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        email: email
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    displayResults(result);
+                    document.getElementById('resultsSection').classList.remove('hidden');
+                    document.getElementById('errorDisplay').classList.add('hidden');
+                } else {
+                    showError(result.message || 'Error processing message');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                document.getElementById('spinner').style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            // Display agent analysis
+            document.getElementById('sentimentResult').textContent = 
+                data.agent_analysis.sentiment_analysis;
+            document.getElementById('actionResult').textContent = 
+                data.agent_analysis.recommended_action;
+            document.getElementById('responseResult').textContent = 
+                data.agent_analysis.customer_response;
+
+            // Display workflow execution
+            const workflowHtml = data.automation.details.map(workflow => `
+                <div class="workflow-item ${workflow.triggered ? 'active' : 'inactive'}">
+                    <h4>${workflow.workflow}</h4>
+                    <p>${workflow.triggered ? '✅ Executed' : '⏭️ Not triggered'}</p>
+                    ${workflow.actions.length > 0 ? `
+                        <div class="actions">
+                            ${workflow.actions.map(action => `
+                                <div class="action-item">
+                                    <span class="action-name">${action.action}</span>
+                                    <span class="action-status ${action.status}">
+                                        ${action.status === 'success' ? '✓' : '✗'}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            document.getElementById('workflowResults').innerHTML = workflowHtml;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorDisplay');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history');
+                const data = await response.json();
+
+                const historyHtml = data.history.length > 0 ? 
+                    data.history.map((item, index) => `
+                        <div class="history-item">
+                            <span class="history-number">${index + 1}</span>
+                            <p>${item.message.substring(0, 100)}...</p>
+                        </div>
+                    `).join('') :
+                    '<p>No history yet</p>';
+
+                document.getElementById('historyContainer').innerHTML = historyHtml;
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        // Load history on page load
+        document.addEventListener('DOMContentLoaded', loadHistory);
+    </script>
+</body>
+</html>

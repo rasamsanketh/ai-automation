@@ -1,0 +1,47 @@
+{
+  "status": "success",
+  "message": "Processing complete",
+  "agent_analysis": {
+    "sentiment_analysis": "NEGATIVE SENTIMENT DETECTED - Customer is extremely frustrated and angry. Keywords: 'absolutely terrible', 'broken', 'refund immediately' indicate high dissatisfaction and urgency.",
+    "recommended_action": "Immediate action required: 1) Create high-priority support ticket 2) Escalate to manager 3) Offer expedited resolution",
+    "customer_response": "Thank you for bringing this to our attention. We sincerely apologize for the poor experience with our product. We understand your frustration and have marked your case as HIGH PRIORITY. Our support team will contact you within 2 hours with a resolution. We value your business and will make this right. - Support Team"
+  },
+  "automation": {
+    "workflows_executed": 2,
+    "details": [
+      {
+        "workflow": "negative_feedback_workflow",
+        "timestamp": "2026-02-09T20:45:32.123456",
+        "triggered": true,
+        "actions": [
+          {
+            "action": "create_ticket",
+            "status": "success",
+            "result": {
+              "ticket_id": "TICKET-1707545132.5678",
+              "created": "2026-02-09T20:45:32.123456",
+              "message": "This product is absolutely terrible and broken. I want a refund immediately!",
+              "priority": "high"
+            }
+          },
+          {
+            "action": "escalate",
+            "status": "success",
+            "result": {
+              "escalated": true,
+              "manager_assigned": "manager@company.com",
+              "priority": "urgent",
+              "created_at": "2026-02-09T20:45:32.123456"
+            }
+          }
+        ]
+      },
+      {
+        "workflow": "positive_feedback_workflow",
+        "timestamp": "2026-02-09T20:45:32.123456",
+        "triggered": false,
+        "actions": []
+      }
+    ]
+  }
+}
